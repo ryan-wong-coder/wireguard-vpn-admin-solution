@@ -1,0 +1,23 @@
+__pycache__/
+*.py[cod]
+.venv/
+.env
+
+# WireGuard secrets and generated client material.
+clients/
+qr/
+*.conf
+!admin/*.conf
+!templates/*.conf.example
+!templates/*.conf
+auth.json
+clients.json
+base-wg0.conf
+
+# Mirrored installer binaries should be fetched by script, not committed.
+web/downloads/
+downloads/
+
+# Local verification output.
+verify-*.txt
+ADMIN_CREDENTIALS.txt

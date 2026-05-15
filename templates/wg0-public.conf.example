@@ -1,0 +1,13 @@
+[Interface]
+Address = 10.88.0.1/24
+ListenPort = 51820
+PrivateKey = REPLACE_WITH_PUBLIC_SERVER_PRIVATE_KEY
+MTU = 1380
+
+# 内网网关 peer 示例
+[Peer]
+PublicKey = REPLACE_WITH_LAN_GATEWAY_PUBLIC_KEY
+PresharedKey = REPLACE_WITH_PRESHARED_KEY
+AllowedIPs = 10.88.0.2/32, 192.168.110.0/24
+
+# 客户端 peer 建议由管理后台自动写入。

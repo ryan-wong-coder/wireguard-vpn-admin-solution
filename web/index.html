@@ -1,0 +1,810 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Company VPN 内部下载站</title>
+  <meta name="description" content="公司 WireGuard VPN 官方客户端内部镜像下载与中文使用说明。">
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #101216;
+      --paper: #f6f2ec;
+      --white: #ffffff;
+      --muted: #6d7179;
+      --line: #ded8cf;
+      --green: #0f7a61;
+      --green-deep: #07513f;
+      --lime: #d9ff5a;
+      --blue: #335cff;
+      --rust: #b95228;
+      --soft-green: #e5f5ef;
+      --shadow: 0 28px 80px rgba(16, 18, 22, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", Arial, sans-serif;
+      color: var(--ink);
+      background: var(--paper);
+      line-height: 1.65;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
+    }
+
+    .page {
+      width: min(1180px, calc(100% - 32px));
+      margin: 0 auto;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(246, 242, 236, 0.82);
+      backdrop-filter: blur(18px);
+      border-bottom: 1px solid rgba(16, 18, 22, 0.08);
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 72px;
+      gap: 20px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 800;
+      letter-spacing: 0;
+    }
+
+    .brand-mark {
+      display: grid;
+      place-items: center;
+      width: 42px;
+      height: 42px;
+      border: 2px solid var(--ink);
+      border-radius: 8px;
+      color: var(--ink);
+      background: var(--lime);
+      box-shadow: 5px 5px 0 var(--ink);
+    }
+
+    nav {
+      display: flex;
+      gap: 18px;
+      color: #3e4249;
+      font-size: 14px;
+      white-space: nowrap;
+    }
+
+    nav a:hover {
+      color: var(--green);
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.08fr) minmax(320px, 0.92fr);
+      gap: 34px;
+      align-items: stretch;
+      min-height: calc(100vh - 72px);
+      padding: 58px 0 48px;
+    }
+
+    .hero-copy {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .meta-line {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 24px;
+      color: #343840;
+      font-size: 14px;
+    }
+
+    .meta-line span {
+      padding: 6px 10px;
+      border: 1px solid var(--ink);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.54);
+    }
+
+    h1 {
+      max-width: 760px;
+      margin: 0;
+      font-size: clamp(46px, 8.3vw, 104px);
+      line-height: 0.95;
+      letter-spacing: 0;
+    }
+
+    .lead {
+      max-width: 660px;
+      margin: 26px 0 0;
+      color: #454951;
+      font-size: 19px;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 34px;
+    }
+
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 52px;
+      padding: 0 19px;
+      border: 2px solid var(--ink);
+      border-radius: 8px;
+      background: var(--white);
+      box-shadow: 5px 5px 0 var(--ink);
+      font-weight: 800;
+      transition: transform 160ms ease, box-shadow 160ms ease, background 160ms ease;
+    }
+
+    .button:hover {
+      transform: translate(2px, 2px);
+      box-shadow: 3px 3px 0 var(--ink);
+    }
+
+    .button.primary {
+      color: var(--ink);
+      background: var(--lime);
+    }
+
+    .button.dark {
+      color: var(--white);
+      background: var(--ink);
+      box-shadow: 5px 5px 0 var(--lime);
+    }
+
+    .button.dark:hover {
+      box-shadow: 3px 3px 0 var(--lime);
+    }
+
+    .console {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 560px;
+      padding: 22px;
+      overflow: hidden;
+      border: 2px solid var(--ink);
+      border-radius: 8px;
+      color: var(--white);
+      background:
+        linear-gradient(135deg, rgba(217, 255, 90, 0.18), transparent 28%),
+        linear-gradient(155deg, #15171d 0%, #20312b 54%, #0e1413 100%);
+      box-shadow: var(--shadow);
+    }
+
+    .console::after {
+      content: "";
+      position: absolute;
+      inset: auto -18% -16% 34%;
+      height: 260px;
+      background: repeating-linear-gradient(90deg, rgba(217, 255, 90, 0.18) 0 2px, transparent 2px 20px);
+      transform: rotate(-12deg);
+      opacity: 0.55;
+      pointer-events: none;
+    }
+
+    .console-top {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      color: #dce5df;
+      font-size: 14px;
+    }
+
+    .signal {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--lime);
+      font-weight: 800;
+    }
+
+    .signal::before {
+      content: "";
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: var(--lime);
+      box-shadow: 0 0 0 6px rgba(217, 255, 90, 0.16);
+    }
+
+    .download-spotlight {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      gap: 14px;
+    }
+
+    .big-card {
+      padding: 20px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(12px);
+    }
+
+    .big-card h2 {
+      margin: 0 0 8px;
+      font-size: 28px;
+      line-height: 1.18;
+      letter-spacing: 0;
+    }
+
+    .big-card p {
+      margin: 0 0 18px;
+      color: #c8d4cf;
+    }
+
+    .file-chip {
+      display: inline-flex;
+      align-items: center;
+      min-height: 34px;
+      padding: 0 10px;
+      border-radius: 999px;
+      color: var(--ink);
+      background: var(--lime);
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .band {
+      padding: 64px 0;
+    }
+
+    .band.white {
+      background: var(--white);
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .section-head {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 24px;
+    }
+
+    .section-head h2 {
+      margin: 0;
+      font-size: clamp(30px, 4.3vw, 54px);
+      line-height: 1;
+      letter-spacing: 0;
+    }
+
+    .section-head p {
+      max-width: 480px;
+      margin: 0;
+      color: var(--muted);
+    }
+
+    .download-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .package {
+      display: flex;
+      flex-direction: column;
+      min-height: 292px;
+      padding: 22px;
+      border: 2px solid var(--ink);
+      border-radius: 8px;
+      background: var(--white);
+      box-shadow: 7px 7px 0 rgba(16, 18, 22, 0.95);
+    }
+
+    .package.featured {
+      background: var(--soft-green);
+    }
+
+    .package.android {
+      background: #eef0ff;
+    }
+
+    .package h3 {
+      margin: 0 0 8px;
+      font-size: 24px;
+      line-height: 1.2;
+      letter-spacing: 0;
+    }
+
+    .package p {
+      margin: 0 0 18px;
+      color: #555b65;
+      font-size: 15px;
+    }
+
+    .package .details {
+      display: grid;
+      gap: 8px;
+      margin: 0 0 20px;
+      padding: 0;
+      list-style: none;
+      color: #3e4249;
+      font-size: 14px;
+    }
+
+    .package .details li {
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      border-bottom: 1px solid rgba(16, 18, 22, 0.12);
+      padding-bottom: 8px;
+    }
+
+    .package .details strong {
+      color: var(--ink);
+      text-align: right;
+      overflow-wrap: anywhere;
+    }
+
+    .package .spacer {
+      flex: 1;
+    }
+
+    .download-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 48px;
+      padding: 0 16px;
+      border: 2px solid var(--ink);
+      border-radius: 8px;
+      color: var(--white);
+      background: var(--ink);
+      font-weight: 800;
+    }
+
+    .download-btn:hover {
+      background: var(--green-deep);
+    }
+
+    .small-link {
+      margin-top: 12px;
+      color: var(--green-deep);
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .small-link:hover {
+      text-decoration: underline;
+    }
+
+    .hash-box {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 16px;
+      align-items: center;
+      margin-top: 20px;
+      padding: 18px;
+      border: 2px solid var(--ink);
+      border-radius: 8px;
+      background: #fff8d5;
+    }
+
+    .hash-box p {
+      margin: 0;
+      color: #4a3d12;
+    }
+
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+      counter-reset: step;
+    }
+
+    .step {
+      min-height: 210px;
+      padding: 22px;
+      border-radius: 8px;
+      background: #191b20;
+      color: var(--white);
+    }
+
+    .step::before {
+      counter-increment: step;
+      content: "0" counter(step);
+      display: inline-block;
+      margin-bottom: 26px;
+      color: var(--lime);
+      font-size: 13px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+    }
+
+    .step h3 {
+      margin: 0 0 10px;
+      font-size: 21px;
+      letter-spacing: 0;
+    }
+
+    .step p {
+      margin: 0;
+      color: #cdd2dc;
+      font-size: 15px;
+    }
+
+    .matrix {
+      display: grid;
+      grid-template-columns: 0.95fr 1.05fr;
+      gap: 16px;
+    }
+
+    .panel {
+      padding: 24px;
+      border: 2px solid var(--ink);
+      border-radius: 8px;
+      background: var(--white);
+    }
+
+    .panel h3 {
+      margin: 0 0 12px;
+      font-size: 24px;
+      line-height: 1.2;
+    }
+
+    .panel p {
+      margin: 0 0 14px;
+      color: #555b65;
+    }
+
+    pre {
+      margin: 0;
+      padding: 18px;
+      overflow: auto;
+      border-radius: 8px;
+      color: #eff7f2;
+      background: #101216;
+      font-size: 14px;
+      line-height: 1.55;
+    }
+
+    .warning {
+      color: #4b250f;
+      background: #ffe9d8;
+    }
+
+    footer {
+      padding: 34px 0 44px;
+      color: #555b65;
+      font-size: 14px;
+    }
+
+    footer .page {
+      display: flex;
+      justify-content: space-between;
+      gap: 18px;
+      border-top: 1px solid rgba(16, 18, 22, 0.18);
+      padding-top: 24px;
+    }
+
+    @media (max-width: 940px) {
+      nav {
+        display: none;
+      }
+
+      .hero,
+      .matrix {
+        grid-template-columns: 1fr;
+      }
+
+      .hero {
+        min-height: auto;
+      }
+
+      .console {
+        min-height: 480px;
+      }
+
+      .download-grid,
+      .steps {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page {
+        width: min(100% - 24px, 1180px);
+      }
+
+      header {
+        min-height: 64px;
+      }
+
+      .hero {
+        padding-top: 34px;
+      }
+
+      .lead {
+        font-size: 17px;
+      }
+
+      .actions,
+      .hash-box,
+      footer .page {
+        align-items: stretch;
+        flex-direction: column;
+      }
+
+      .button,
+      .download-btn {
+        width: 100%;
+      }
+
+      .section-head {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .download-grid,
+      .steps {
+        grid-template-columns: 1fr;
+      }
+
+      .console {
+        min-height: 420px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="page">
+      <header>
+        <a class="brand" href="/">
+          <span class="brand-mark">WG</span>
+          <span>Company VPN Mirror</span>
+        </a>
+        <nav aria-label="页面导航">
+          <a href="#packages">离线包</a>
+          <a href="#guide">使用步骤</a>
+          <a href="#apple">Apple 平台</a>
+          <a href="#verify">校验</a>
+        </nav>
+      </header>
+    </div>
+  </div>
+
+  <main>
+    <section class="page hero">
+      <div class="hero-copy">
+        <div class="meta-line">
+          <span>vpn.example.com</span>
+          <span>WireGuard 官方包内部镜像</span>
+          <span>2026-05-15 更新</span>
+        </div>
+        <h1>不用绕外网，直接下载公司 VPN 客户端。</h1>
+        <p class="lead">这里镜像了 WireGuard 官方 Windows 离线 MSI、Windows 官方安装器和 Android 官方 APK。安装完成后，导入管理员发给你的专属配置文件或二维码即可连接。</p>
+        <div class="actions">
+          <a class="button primary" href="/downloads/wireguard-amd64-1.1.msi">下载 Windows 64 位 MSI</a>
+          <a class="button dark" href="/downloads/com.wireguard.android-1.0.20260315.apk">下载 Android APK</a>
+        </div>
+      </div>
+
+      <aside class="console" aria-label="VPN 下载站状态">
+        <div class="console-top">
+          <span>LOCAL MIRROR</span>
+          <span class="signal">READY</span>
+        </div>
+        <div class="download-spotlight">
+          <article class="big-card">
+            <span class="file-chip">推荐</span>
+            <h2>Windows 用户下载 MSI</h2>
+            <p>`wireguard-installer.exe` 是在线安装器。外网受限时，请优先使用本站镜像的完整 MSI 离线包。</p>
+            <a class="button primary" href="/downloads/wireguard-amd64-1.1.msi">wireguard-amd64-1.1.msi</a>
+          </article>
+          <article class="big-card">
+            <span class="file-chip">手机</span>
+            <h2>Android 用户下载 APK</h2>
+            <p>适合无法访问 Google Play 的设备。下载后从本地文件安装，再扫码导入配置。</p>
+            <a class="button primary" href="/downloads/com.wireguard.android-1.0.20260315.apk">com.wireguard.android-1.0.20260315.apk</a>
+          </article>
+        </div>
+      </aside>
+    </section>
+
+    <section id="packages" class="band white">
+      <div class="page">
+        <div class="section-head">
+          <h2>离线包下载</h2>
+          <p>以下文件已从 WireGuard 官方下载目录拉取到本服务器。配置文件和二维码不在公网页面提供，请向管理员单独领取。</p>
+        </div>
+
+        <div class="download-grid">
+          <article class="package featured">
+            <h3>Windows 64 位</h3>
+            <p>绝大多数 Windows 10/11 电脑使用这个包。推荐优先下载。</p>
+            <ul class="details">
+              <li><span>文件</span><strong>wireguard-amd64-1.1.msi</strong></li>
+              <li><span>大小</span><strong>3.08 MiB</strong></li>
+              <li><span>架构</span><strong>x86_64 / amd64</strong></li>
+            </ul>
+            <div class="spacer"></div>
+            <a class="download-btn" href="/downloads/wireguard-amd64-1.1.msi">下载 64 位 MSI</a>
+          </article>
+
+          <article class="package">
+            <h3>Windows ARM64</h3>
+            <p>适用于 ARM 架构 Windows 设备，例如部分 Surface、轻薄本或开发板。</p>
+            <ul class="details">
+              <li><span>文件</span><strong>wireguard-arm64-1.1.msi</strong></li>
+              <li><span>大小</span><strong>2.75 MiB</strong></li>
+              <li><span>架构</span><strong>ARM64</strong></li>
+            </ul>
+            <div class="spacer"></div>
+            <a class="download-btn" href="/downloads/wireguard-arm64-1.1.msi">下载 ARM64 MSI</a>
+          </article>
+
+          <article class="package">
+            <h3>Windows 32 位</h3>
+            <p>仅给老旧 32 位 Windows 设备使用。新设备通常不需要这个版本。</p>
+            <ul class="details">
+              <li><span>文件</span><strong>wireguard-x86-1.1.msi</strong></li>
+              <li><span>大小</span><strong>3.05 MiB</strong></li>
+              <li><span>架构</span><strong>x86</strong></li>
+            </ul>
+            <div class="spacer"></div>
+            <a class="download-btn" href="/downloads/wireguard-x86-1.1.msi">下载 32 位 MSI</a>
+          </article>
+
+          <article class="package">
+            <h3>Windows 在线安装器</h3>
+            <p>官方小安装器，会自动下载并校验 MSI。外网受限时不推荐作为首选。</p>
+            <ul class="details">
+              <li><span>文件</span><strong>wireguard-installer.exe</strong></li>
+              <li><span>大小</span><strong>84.63 KiB</strong></li>
+              <li><span>用途</span><strong>在线安装</strong></li>
+            </ul>
+            <div class="spacer"></div>
+            <a class="download-btn" href="/downloads/wireguard-installer.exe">下载安装器</a>
+          </article>
+
+          <article class="package android">
+            <h3>Android APK</h3>
+            <p>无法访问 Google Play 时使用。安装后打开 WireGuard，选择扫码或导入文件。</p>
+            <ul class="details">
+              <li><span>文件</span><strong>com.wireguard.android-1.0.20260315.apk</strong></li>
+              <li><span>大小</span><strong>16.16 MiB</strong></li>
+              <li><span>版本</span><strong>1.0.20260315</strong></li>
+            </ul>
+            <div class="spacer"></div>
+            <a class="download-btn" href="/downloads/com.wireguard.android-1.0.20260315.apk">下载 Android APK</a>
+          </article>
+
+          <article class="package">
+            <h3>校验文件</h3>
+            <p>下载后可使用 SHA-256 校验，确认文件没有在传输或存储中损坏。</p>
+            <ul class="details">
+              <li><span>文件</span><strong>SHA256SUMS.txt</strong></li>
+              <li><span>格式</span><strong>sha256sum</strong></li>
+              <li><span>用途</span><strong>完整性校验</strong></li>
+            </ul>
+            <div class="spacer"></div>
+            <a class="download-btn" href="/downloads/SHA256SUMS.txt">下载校验文件</a>
+          </article>
+        </div>
+
+        <div id="verify" class="hash-box">
+          <p>Windows PowerShell 校验示例：<code>Get-FileHash .\wireguard-amd64-1.1.msi -Algorithm SHA256</code></p>
+          <a class="button" href="/downloads/SHA256SUMS.txt">查看 SHA-256</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="guide" class="band">
+      <div class="page">
+        <div class="section-head">
+          <h2>连接只要四步</h2>
+          <p>客户端只是入口。真正的访问权限来自你的专属配置文件，不要共用别人的配置。</p>
+        </div>
+
+        <div class="steps">
+          <article class="step">
+            <h3>下载并安装</h3>
+            <p>Windows 选 64 位 MSI；Android 选 APK。安装时按系统提示完成授权。</p>
+          </article>
+          <article class="step">
+            <h3>领取配置</h3>
+            <p>向管理员获取你的 `.conf` 文件或二维码。配置里含私钥，请勿转发。</p>
+          </article>
+          <article class="step">
+            <h3>导入隧道</h3>
+            <p>Windows 选择“从文件导入”；Android 选择“从文件或压缩包导入”或扫码。</p>
+          </article>
+          <article class="step">
+            <h3>访问内网</h3>
+            <p>启用后访问管理员配置的内网网段，例如 `192.168.110.0/24`。普通公网流量不会走 VPN。</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="apple" class="band white">
+      <div class="page matrix">
+        <article class="panel">
+          <h3>Apple 平台说明</h3>
+          <p>macOS、iPhone、iPad 的 WireGuard 官方客户端通过 App Store 分发。App Store 安装包不能像 Windows MSI 或 Android APK 一样直接镜像到本站。</p>
+          <p>如果公司内 Apple 设备外网访问受限，建议使用企业 MDM、Apple Business Manager，或由管理员提供可访问的 App Store 安装路径。</p>
+          <a class="small-link" href="https://apps.apple.com/us/app/wireguard/id1451685025?mt=12" rel="noopener" target="_blank">macOS App Store 官方页</a>
+          <br>
+          <a class="small-link" href="https://apps.apple.com/us/app/wireguard/id1441195209" rel="noopener" target="_blank">iOS / iPadOS App Store 官方页</a>
+        </article>
+
+        <article class="panel">
+          <h3>Linux 快速命令</h3>
+          <p>Linux 建议走发行版包管理器。拿到管理员发的配置后，再启用隧道。</p>
+          <pre><code># Ubuntu / Debian
+sudo apt-get update
+sudo apt-get install -y wireguard-tools
+sudo install -m 600 your-client.conf /etc/wireguard/wg0.conf
+sudo systemctl enable --now wg-quick@wg0
+
+# Fedora / RHEL
+sudo dnf install -y wireguard-tools</code></pre>
+        </article>
+      </div>
+    </section>
+
+    <section class="band">
+      <div class="page matrix">
+        <article class="panel warning">
+          <h3>配置文件不公开下载</h3>
+          <p>`.conf` 文件和二维码包含私钥，相当于 VPN 身份凭证。本站只提供官方客户端安装包，不提供个人配置下载。</p>
+          <p>设备丢失、人员离职、配置误发时，请立即联系管理员吊销对应客户端。</p>
+        </article>
+        <article class="panel">
+          <h3>镜像来源</h3>
+          <p>Windows MSI、Windows 安装器和 Android APK 均来自 WireGuard 官方下载域名 `download.wireguard.com`。本页面为公司内部访问便利而缓存。</p>
+          <p>更新策略：需要新版时，由管理员重新从官方源拉取并替换本站文件，同时更新 SHA-256。</p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="page">
+      <span>Company WireGuard VPN Mirror</span>
+      <span>官方信息以 wireguard.com/install 为准</span>
+    </div>
+  </footer>
+</body>
+</html>
